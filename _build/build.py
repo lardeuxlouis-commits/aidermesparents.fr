@@ -190,6 +190,7 @@ def offre_ctx(titre, texte):
             f'<p>{E(texte)}</p></div><a class="btn warm" href="/{VENTE}/">Voir le plan</a></aside>')
 
 
+# 29/11 : plus d'offre sur les pages départements ni le hub (consignes « doorway »), offre de l'accueil sous les rubriques.
 def offre_fin():
     """Encart de fin de page : l'offre, avec le questionnaire gratuit en alternative."""
     if not STRIPE_PLAN:
@@ -414,7 +415,7 @@ def page_departement(d):
 <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/apa/">APA</a> › <a href="/apa/departements/">Par département</a> › <span>{E(p['nom'])}</span></nav>
 <header class="ahead"><h1>{E(p['h1'])}</h1><p class="chapo">{E(p['chapo'])}</p>
 <ul class="trust"><li>Contacts de l'annuaire officiel</li><li>Prix déclarés à la CNSA</li><li>Site indépendant, ce n'est pas le site du département</li></ul>{maj_html}</header>
-<div class="txt">{offre_dep(p)}{offre_fin()}
+<div class="txt">{offre_dep(p)}
 <section class="lire"><h2>À lire aussi</h2><ul><li><a href="/apa/">APA : montant et conditions</a></li><li><a href="/apa/demande/">Faire la demande d'APA</a></li><li><a href="/ehpad-prix-aides/">Prix d'un EHPAD et aides</a></li><li><a href="/apa/departements/">L'APA dans les autres départements</a></li></ul></section></div></div>"""
     schema = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Accueil", "item": DOMAIN + "/"},
@@ -450,7 +451,7 @@ def hub_departements():
 <div class="tw"><table><thead><tr><th scope="col">Département</th><th scope="col">Téléphone du service APA</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 <p class="src">Sources : sites officiels des départements et annuaire pour-les-personnes-agees.gouv.fr, consultés le {maj}. Quand nous n'avons pas pu confirmer le numéro sur le site du département, la page du département renvoie vers sa page officielle. Ce site n'est pas celui des départements.</p>
 <h2>Tous les départements</h2>
-<ul class="deps">{items}</ul>{offre_fin()}</div>"""
+<ul class="deps">{items}</ul></div>"""
     path = "/apa/departements/"
     return path, page("APA : contact et téléphone du service par département", f"Le numéro du service APA de {n_tel} départements, vérifié sur leur site officiel en novembre 2026, avec l'adresse, les démarches et les prix des EHPAD.", path, body,
                       [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "APA : contact et téléphone par département", "url": DOMAIN + path}], "aidant", "aides", FOOTER)
@@ -494,8 +495,8 @@ def accueil(pages, contenus):
 <li><b>Demander l'aide principale</b><span>Dès le GIR 4, c'est l'APA, versée par le département : <a href="/apa/demande/">monter le dossier</a>.</span></li>
 <li><b>Organiser l'aide au quotidien</b><span>Aide à domicile, téléassistance, logement adapté : <a href="/aide-a-domicile/">les solutions et leur prix</a>.</span></li>
 </ol></section>
-{hero_offre()}
 {cartes}
+{hero_offre()}
 </div>"""
     schema = [{"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": DOMAIN + "/", "inLanguage": "fr-FR"},
               {"@context": "https://schema.org", "@type": "Organization", "name": SITE, "url": DOMAIN + "/", "logo": DOMAIN + "/favicon.svg"}]
