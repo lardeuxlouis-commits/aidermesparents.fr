@@ -398,6 +398,15 @@ def offre_dep(p):
     return b[:i + 10] + o + b[i + 10:] if i >= 0 else b + o
 
 
+# 29/11/2026 : après la chute du 22/11 (positions 10-30 -> 70-85 sur tout le site), seules les pages départements
+# qui ont eu une vraie demande Google restent dans l'index. Liste et règle : _data/index-departements.json.
+DEP_INDEX = set(json.load(open(os.path.join(ROOT, "_data", "index-departements.json"), encoding="utf-8"))["garder"])
+
+
+def dep_indexee(d):
+    return bool(d.get("ehpad")) and d["slug"] in DEP_INDEX
+
+
 def page_departement(d):
     p = DEP.page_dep(d)
     maj_html = f'<p class="maj">Page mise à jour le {dt.date.fromisoformat(p["maj"]).strftime("%d/%m/%Y")}</p>' if p.get("maj") else ""
@@ -417,7 +426,7 @@ def page_departement(d):
         schema.append({"@context": "https://schema.org", "@type": "WebPage", "name": p["h1"], "url": DOMAIN + p["path"], "inLanguage": "fr-FR",
                        "datePublished": LANCEMENT, "dateModified": p["maj"]})
     h = page(p["title"], p["desc"], p["path"], body, schema, "aidant", "aides", FOOTER)
-    if not d.get("ehpad"):  # pas assez de données propres : on ne demande pas l'indexation
+    if not dep_indexee(d):  # pas assez de données propres, ou aucune demande Google : on ne demande pas l'indexation
         h = h.replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
     return p["path"], h
 
@@ -663,7 +672,7 @@ def main():
     path, h = hub_departements(); write(path, h); urls.append((path, LANCEMENT))
     for d in DEP.DEPS:
         path, h = page_departement(d); write(path, h)
-        if d.get("ehpad"): urls.append((path, DEP.page_dep(d).get("maj") or LANCEMENT))
+        if dep_indexee(d): urls.append((path, DEP.page_dep(d).get("maj") or LANCEMENT))
     for s in PAGES:
         if s in contenus:
             path, h = article(contenus[s], pages); write(path, h); urls.append((path, max(contenus[s].get("date_verification", LANCEMENT), contenus[s].get("date_maj") or "")))
