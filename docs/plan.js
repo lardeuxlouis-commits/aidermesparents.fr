@@ -21,7 +21,7 @@
     var A1 = Math.min(A, 0.317 * S), A2 = Math.max(0, Math.min(A, 0.498 * S) - 0.317 * S), A3 = Math.max(0, A - 0.498 * S);
     return A1 * b + A2 * b * (1 - 0.6 * (1 - x)) + A3 * b * (1 - 0.8 * (1 - x));
   }
-  function apa(gir, R) { var a = PLAF[gir] - partAPA(PLAF[gir], R); return a < 36.93 ? 0 : a; }
+  function apa(gir, R) { var a = PLAF[gir] - partAPA(PLAF[gir], R); return a < 37.53 ? 0 : a; }
 
   // Accès vérifié par le serveur : la session Stripe doit être payée et venir du lien du plan (jeton HMAC en retour).
   var API = 'https://187-124-173-12.sslip.io/pay/verifier?p=plan';

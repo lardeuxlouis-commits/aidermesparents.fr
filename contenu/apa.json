@@ -9,7 +9,7 @@
   "Plafonds mensuels de l'APA à domicile en 2026 : 2 080,33 € (GIR 1), 1 682,30 € (GIR 2), 1 215,99 € (GIR 3), 811,52 € (GIR 4).",
   "Aucune participation si les ressources sont de 933,89 € par mois ou moins. Au-delà de 3 439,31 €, la participation est de 90 % du plan d'aide.",
   "L'APA n'est pas imposable et n'est pas récupérée sur la succession.",
-  "Elle n'est pas versée si son montant est inférieur à 36,93 € par mois."
+  "Elle n'est pas versée si son montant est inférieur à 37,53 € par mois."
  ],
  "sections": [
   {
@@ -75,7 +75,7 @@
     },
     {
      "type": "attention",
-     "texte": "Si l'APA calculée est inférieure à 36,93 € par mois, elle n'est pas versée."
+     "texte": "Si l'APA calculée est inférieure à 37,53 € par mois, elle n'est pas versée."
     },
     {
      "type": "p",
@@ -134,7 +134,7 @@
     {
      "type": "exemple",
      "titre": "Exemple 2 : revenus élevés",
-     "texte": "Votre père vit seul, il est en GIR 2 et touche 3 600 € par mois. Son plan d'aide accepté est de 1 500 € (sous le plafond GIR 2 de 1 682,30 €). Ses ressources dépassent 3 439,31 € : il paie 90 % du plan, soit 1 350 €, et l'APA couvre 150 €. Elle est versée, puisqu'elle dépasse 36,93 €."
+     "texte": "Votre père vit seul, il est en GIR 2 et touche 3 600 € par mois. Son plan d'aide accepté est de 1 500 € (sous le plafond GIR 2 de 1 682,30 €). Ses ressources dépassent 3 439,31 € : il paie 90 % du plan, soit 1 350 €, et l'APA couvre 150 €. Elle est versée, puisqu'elle dépasse 37,53 €."
     },
     {
      "type": "p",
@@ -227,11 +227,11 @@
   },
   {
    "q": "Quel est le montant minimum de l'APA ?",
-   "r": "Si l'APA à domicile calculée est inférieure à 36,93 € par mois, elle n'est pas versée. Cela peut arriver quand les ressources sont élevées et le plan d'aide modeste, puisque la participation peut atteindre 90 % du plan."
+   "r": "Si l'APA à domicile calculée est inférieure à 37,53 € par mois, elle n'est pas versée. Cela peut arriver quand les ressources sont élevées et le plan d'aide modeste, puisque la participation peut atteindre 90 % du plan."
   },
   {
    "q": "Mon père a une retraite élevée, a-t-il quand même droit à l'APA ?",
-   "r": "Oui, le droit s'ouvre sans condition de revenus. En revanche sa participation sera plus importante : au-delà de 3 439,31 € de ressources par mois (personne seule), elle atteint 90 % du plan d'aide. L'APA est versée tant que son montant dépasse 36,93 € par mois."
+   "r": "Oui, le droit s'ouvre sans condition de revenus. En revanche sa participation sera plus importante : au-delà de 3 439,31 € de ressources par mois (personne seule), elle atteint 90 % du plan d'aide. L'APA est versée tant que son montant dépasse 37,53 € par mois."
   },
   {
    "q": "Peut-on cumuler l'APA et les aides de la caisse de retraite ?",
@@ -310,7 +310,7 @@
    "titre": "Pour les personnes âgées : Comment fonctionne la grille AGGIR ?"
   }
  ],
- "date_verification": "2026-11-19",
+ "date_verification": "2026-12-06",
  "a_verifier": [
   "La formule exacte de la participation entre 933,89 € et 3 439,31 € (article R232-11 du code de l'action sociale et des familles) n'a pas pu être lue sur Légifrance : la page n'en donne que les bornes.",
   "Le seuil haut de revenus pour l'APA en établissement (au-delà de 2 846,77 €) n'a pas été confirmé : seul le seuil de 2 846,77 € est publié sur la page officielle lue.",

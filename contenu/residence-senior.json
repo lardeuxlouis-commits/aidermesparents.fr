@@ -3,11 +3,11 @@
   "title": "Résidence senior : prix, aides et différence avec EHPAD",
   "description": "Résidence services, résidence autonomie ou EHPAD : pour qui, quel coût, quelles aides (APL, APA, crédit d'impôt) et comment bien choisir.",
   "h1": "Résidence services seniors : prix, aides et différence avec un EHPAD",
-  "chapo": "Une résidence senior (ou résidence services) est un ensemble de logements privés pour personnes âgées autonomes, avec des services collectifs, que l'on loue ou que l'on achète. La résidence autonomie est publique ou associative, à loyer modéré : en 2019, le prix médian d'un studio y était de 643 € à 688 € par mois. L'EHPAD, lui, est médicalisé et s'adresse aux personnes dépendantes.",
+  "chapo": "Une résidence senior (ou résidence services) est un ensemble de logements privés pour personnes âgées autonomes, avec des services collectifs, que l'on loue ou que l'on achète. La résidence autonomie est publique ou associative, à loyer modéré : le prix de chaque résidence est affiché dans l'annuaire du portail officiel pour-les-personnes-agees.gouv.fr. L'EHPAD, lui, est médicalisé et s'adresse aux personnes dépendantes.",
   "en_bref": [
     "Résidence services : logement privé, loyer au prix du marché, pas d'aide sociale à l'hébergement.",
     "Résidence autonomie : établissement social, logement à loyer modéré, GIR 5-6 en principe, plus de 60 ans.",
-    "Prix médians 2019 en résidence autonomie : 688 € (studio avec kitchenette), 643 € (studio cuisine isolée), environ 790 € (deux-pièces).",
+    "Résidence autonomie : pas de prix national récent, mais le prix de chaque résidence est affiché dans l'annuaire du portail officiel.",
     "Dans les deux cas : APL ou ALS, APA à domicile si GIR 1 à 4, aides des caisses de retraite.",
     "La DGCCRF a relevé que près de 40 % des résidences services contrôlées informaient mal sur les prestations."
   ],
@@ -37,7 +37,7 @@
     {
       "h2": "Combien coûte une résidence senior ?",
       "blocs": [
-        {"type": "p", "texte": "**En résidence autonomie**, la CNSA a analysé les prix de 2019, publiés sur le portail officiel. Le prix médian par mois est de 688 € pour un studio avec kitchenette, de 643 € pour un studio avec cuisine isolée, et d'environ 790 € pour un deux-pièces. Les prix varient du simple au triple selon l'ancienneté du bâti et le niveau des prestations. Ce sont des prix de 2019 : ils ont augmenté depuis."},
+        {"type": "p", "texte": "**En résidence autonomie**, il n'existe pas de prix national récent : la dernière étude officielle portait sur les prix de 2019 et n'est plus en ligne. Le plus fiable est de regarder le prix affiché par chaque résidence dans l'annuaire du portail officiel pour-les-personnes-agees.gouv.fr, qui détaille aussi les prestations comprises. Les prix varient beaucoup selon l'ancienneté du bâtiment et le niveau des prestations."},
         {"type": "p", "texte": "La facture a deux postes : la redevance (loyer et charges locatives) et les prestations (celles que le résident choisit parmi les prestations minimales obligatoirement proposées, plus d'éventuelles prestations facultatives comme la coiffure ou la pédicure). Les tarifs du loyer et des prestations minimales d'une résidence habilitée à l'aide sociale sont fixés par le président du conseil départemental."},
         {"type": "p", "texte": "**En résidence services**, la facture mensuelle comprend le loyer, fixé au prix du marché, et les charges locatives. Certains services sont non individualisables et facturés au forfait, d'autres sont facturés selon la consommation. Le portail officiel ne donne pas de prix moyen national pour ces résidences : demandez le prix mensuel complet, tout compris, avant de visiter."},
         {"type": "attention", "texte": "La DGCCRF a constaté que l'information sur les prix n'est parfois pas transparente : elle diffère d'un support à l'autre, ou le prix est présenté déduction faite de l'avantage fiscal ou des aides sociales. Demandez le prix avant toute aide et la liste détaillée de ce qui est inclus."}
@@ -103,13 +103,13 @@
     {"url": "https://www.pour-les-personnes-agees.gouv.fr/changer-de-logement/vivre-dans-une-residence-avec-services-pour-seniors/comprendre-sa-facture-en-residence-autonomie", "titre": "Comprendre sa facture en résidence autonomie"},
     {"url": "https://www.pour-les-personnes-agees.gouv.fr/changer-de-logement/vivre-dans-une-residence-avec-services-pour-seniors/les-aides-financieres-en-residence-autonomie", "titre": "Les aides financières en résidence autonomie"},
     {"url": "https://www.pour-les-personnes-agees.gouv.fr/changer-de-logement/vivre-dans-une-residence-avec-services-pour-seniors/les-aides-financieres-en-residence-services", "titre": "Les aides financières en résidence services"},
-    {"url": "https://www.pour-les-personnes-agees.gouv.fr/changer-de-logement/vivre-dans-une-residence-avec-services-pour-seniors/cout-d-un-hebergement-en-residence-autonomie-en-2019", "titre": "Coût d'un hébergement en résidence autonomie en 2019 (CNSA)"},
+    {"url": "https://www.pour-les-personnes-agees.gouv.fr/prix-et-prestations-affiches-dans-l-annuaire-des-residences-autonomie", "titre": "Prix et prestations affichés dans l'annuaire des résidences autonomie (portail officiel)"},
     {"url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12", "titre": "Crédit d'impôt pour l'emploi d'un salarié à domicile (vérifié le 15 avril 2026)"},
     {"url": "https://www.economie.gouv.fr/dgccrf/actualites-dgccrf/prestations-des-residences-services-seniors-40-des-etablissements-controles-par-la-dgccrf-informent-mal-les-consommateurs", "titre": "DGCCRF : prestations des résidences services seniors (contrôles 2021 et 2022)"}
   ],
-  "date_verification": "2026-11-11",
+  "date_verification": "2026-12-06",
   "a_verifier": [
-    "Pas de prix récent ni de statistique officielle nationale trouvée pour les résidences services : seuls les prix 2019 des résidences autonomie (CNSA) sont sourcés. La page CNSA donne 797 € en titre et 787 € dans le texte pour le deux-pièces : j'ai écrit « environ 790 € ».",
+    "Pas de prix récent ni de statistique officielle nationale trouvée pour les résidences services : la page officielle sur les prix 2019 des résidences autonomie (CNSA) a été retirée du portail (404 constaté le 06/12/2026) : les prix 2019 ont été retirés du guide, qui renvoie à l'annuaire officiel.",
     "Le communiqué DGCCRF (economie.gouv.fr) n'a pas pu être ouvert (accès refusé) : chiffres (256 établissements, près de 40 %) et anomalies repris du résumé de recherche, à relire sur la page.",
     "Les pages consultées ne précisent pas d'âge minimal en résidence services.",
     "Le portail officiel écrit que la réduction d'impôt pour dépenses d'hébergement concerne aussi la résidence autonomie, mais service-public.gouv.fr (F17) ne cite que EHPAD et USLD : non traité dans la page, à clarifier.",

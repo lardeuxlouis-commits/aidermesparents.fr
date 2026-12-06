@@ -1,7 +1,7 @@
 /* Calculateurs de aidermesparents.fr : tout se calcule dans le navigateur, rien n'est envoyé.
    Paramètres 2026 : fiche CNSA « Montants applicables à l'APA au 1er janvier 2026 », service-public.gouv.fr. */
 (function () {
-  var MTP = 1288.13, PLAF = {1: 2080.33, 2: 1682.30, 3: 1215.99, 4: 811.52}, SEUIL_NV = 36.93;
+  var MTP = 1288.13, PLAF = {1: 2080.33, 2: 1682.30, 3: 1215.99, 4: 811.52}, SEUIL_NV = 37.53;
   var eur = function (x) { return x.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; };
   var num = function (v) { v = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isNaN(v) ? 0 : v; };
   var mem = {};
