@@ -1,7 +1,7 @@
 {
  "slug": "grille-aggir",
- "title": "Grille AGGIR : les 6 niveaux de GIR expliqués",
- "description": "Grille AGGIR : ce qu'elle mesure, les 10 critères, les 6 GIR expliqués simplement, qui évalue et ce que chaque niveau ouvre comme aides.",
+ "title": "Grille AGGIR (GIR 1 à 6) : quel GIR donne droit à l'APA ?",
+ "description": "Grille AGGIR : les 10 critères, les 6 GIR expliqués simplement, quel GIR ouvre l'APA, qui évalue et comment obtenir l'évaluation.",
  "h1": "Grille AGGIR : comprendre les 6 niveaux de GIR",
  "chapo": "La grille AGGIR est l'outil officiel qui mesure la perte d'autonomie d'une personne âgée. Elle classe la personne dans l'un des 6 GIR (groupes iso-ressources), du GIR 1 (perte d'autonomie la plus forte) au GIR 6 (la plus faible). Seuls les GIR 1 à 4 ouvrent droit à l'APA. Les GIR 5 et 6 relèvent plutôt des aides de la caisse de retraite.",
  "en_bref": [
@@ -188,14 +188,18 @@
     {
      "type": "liste",
      "items": [
-      "**GIR 1 à 4** : éligibilité à l'APA, à domicile ou en établissement. Le GIR fixe aussi le plafond d'APA à domicile : voir les montants de l'APA.",
-      "**GIR 1 et 2 avec l'APA** : droit à la carte mobilité inclusion « stationnement » et « invalidité » attribuée sur demande et de façon définitive (voir la CMI). Les GIR 1 et 2 permettent aussi de demander la CMI stationnement sans être bénéficiaire de l'APA.",
+      "**GIR 1 à 4** : éligibilité à l'APA, à domicile ou en établissement. Le GIR fixe aussi le plafond d'APA à domicile : voir [les montants de l'APA](apa).",
+      "**GIR 1 et 2 avec l'APA** : droit à la carte mobilité inclusion « stationnement » et « invalidité » attribuée sur demande et de façon définitive (voir [la CMI](carte-mobilite-inclusion)). Les GIR 1 et 2 permettent aussi de demander la CMI stationnement sans être bénéficiaire de l'APA.",
       "**GIR 5 et 6** : pas d'APA. La personne peut demander l'accompagnement à domicile proposé par sa caisse de retraite, ou une aide-ménagère."
      ]
     },
     {
      "type": "p",
      "texte": "Le même formulaire de demande d'aides à l'autonomie à domicile sert à la fois pour l'APA et pour les aides de la caisse de retraite. Un court questionnaire sur l'autonomie (page 7, partie 4) oriente vers le bon organisme."
+    },
+    {
+     "type": "p",
+     "texte": "Pour avoir une idée de l'APA de votre parent selon son GIR et ses revenus, utilisez [le simulateur APA](simulateurs). Pour obtenir l'évaluation, il faut déposer une demande d'APA : [le dossier étape par étape](apa/demande) et [le service APA de son département, avec son téléphone](apa/departements)."
     }
    ]
   },
@@ -208,7 +212,7 @@
     },
     {
      "type": "p",
-     "texte": "Si le GIR attribué vous semble inférieur à la réalité, deux voies : demander une réévaluation si la situation a évolué (aggravation, nouvelle maladie, aidant épuisé), ou contester la décision par un recours auprès du département dans les 2 mois qui suivent la notification. Voir la demande d'APA et les recours."
+     "texte": "Si le GIR attribué vous semble inférieur à la réalité, deux voies : demander une réévaluation si la situation a évolué (aggravation, nouvelle maladie, aidant épuisé), ou contester la décision par un recours auprès du département dans les 2 mois qui suivent la notification. Voir [la demande d'APA et les recours](apa/demande)."
     }
    ]
   }
@@ -241,6 +245,10 @@
   {
    "q": "La grille AGGIR sert-elle aussi à fixer le tarif en EHPAD ?",
    "r": "Oui, en partie : l'établissement applique un tarif dépendance selon le GIR (trois niveaux : GIR 1-2, GIR 3-4, GIR 5-6), et l'APA en établissement aide à le payer. Voir la page sur le coût d'un EHPAD."
+  },
+  {
+   "q": "Comment faire évaluer le GIR de mon parent ?",
+   "r": "En déposant une demande d'APA auprès du département où il vit. Le GIR est fixé par un professionnel de l'équipe médico-sociale du département, lors de la visite à domicile. En EHPAD, c'est le médecin coordonnateur qui l'évalue. Il n'y a pas d'évaluation sans demande."
   }
  ],
  "liens_internes": [
@@ -292,5 +300,6 @@
   "Les exemples de la colonne « pour fixer les idées » sont des illustrations rédactionnelles tirées des descriptions officielles, pas des cas officiels.",
   "L'annexe 2-1 du code de l'action sociale et des familles (guide de remplissage de la grille) n'a pas été lue : l'algorithme exact de classement n'est pas détaillé.",
   "Pas de simulateur officiel de GIR trouvé sur les sites publics consultés : à re-vérifier avant publication."
- ]
+ ],
+ "date_maj": "2026-12-09"
 }
