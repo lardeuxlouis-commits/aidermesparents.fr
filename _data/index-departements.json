@@ -17,6 +17,7 @@
   "landes",
   "moselle",
   "pas-de-calais",
+  "rhone",
   "saone-et-loire",
   "sarthe",
   "seine-et-marne",
@@ -25,5 +26,12 @@
   "val-de-marne",
   "vaucluse",
   "vendee"
+ ],
+ "ajouts": [
+  {
+   "slug": "rhone",
+   "date": "2026-12-09",
+   "raison": "page parmi les 4 plus vues de la Search Console sur 7 jours au 07/12/2026 alors qu'elle était en noindex ; démarche ADPA vérifiée le 09/12/2026 (demarche_dep.py). À valider par Louis."
+  }
  ]
 }

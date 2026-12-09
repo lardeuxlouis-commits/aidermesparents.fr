@@ -129,6 +129,8 @@ button{font:inherit;cursor:pointer;border:0}
 .contact{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:12px;padding:14px 18px;margin:12px 0;font-size:17px}
 ul.lieux{list-style:none;padding:0;columns:2;column-gap:24px;font-size:16px}ul.lieux li{break-inside:avoid;margin:0 0 8px}
 @media (max-width:640px){ul.lieux{columns:1}}
+ul.raccourcis{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}ul.raccourcis li{margin:0}ul.raccourcis a{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:16px;text-decoration:none}ul.raccourcis a:hover{border-color:var(--brand)}
+.calc[id]{scroll-margin-top:80px}
 ul.deps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 ul.deps a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--fg)}ul.deps a:hover{border-color:var(--brand)}
 .num{display:inline-block;min-width:34px;font-weight:700;color:var(--brand)}

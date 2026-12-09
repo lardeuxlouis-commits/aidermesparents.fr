@@ -23,6 +23,9 @@ INDEXNOW = "ec97aa51e6fa335766b8991daee53218"
 E = lambda s: html.escape(str(s or ""), quote=True)
 
 
+LIENS_GENERES = {"apa/departements", "simulateurs"}
+
+
 def inline(s):
     """Texte des agents : on échappe, puis **gras** seulement."""
     s = E(s)
@@ -30,7 +33,7 @@ def inline(s):
 
     def lien(m):
         t, cible = m.group(1), m.group(2).strip("/")
-        if cible in PAGES:
+        if cible in PAGES or cible in LIENS_GENERES:  # 09/12/2026 : pages générées (index départements, simulateurs)
             return f'<a href="/{cible}/">{t}</a>'
         if cible.startswith("https://"):
             return f'<a href="{cible}" rel="noopener" target="_blank">{t}</a>'
@@ -448,13 +451,20 @@ def hub_departements():
     maj = DEP._date_fr(DEP.MAJ_CONTACT)
     body = f"""<div class="wrap art"><nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/apa/">APA</a> › <span>Par département</span></nav>
 <header class="ahead"><h1>APA : le téléphone du service dans chaque département</h1><p class="chapo">L'APA se demande au conseil départemental du lieu où vit votre parent (<a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10009" rel="noopener" target="_blank">service-public.gouv.fr, fiche F10009</a>). Voici le numéro du service APA de {n_tel} départements, vérifié sur le site officiel de chaque département (relevés des 19 et 22 novembre 2026). Cliquez sur un département pour l'adresse, les démarches et les prix des EHPAD.</p></header>
+<section><h2 id="comment">Comment se passe la demande ?</h2><p>Le formulaire est le même partout (cerfa n°16301), en ligne si le département le permet. Le département accuse réception sous 10 jours, un professionnel vient évaluer votre parent chez lui, puis la décision doit intervenir dans les 2 mois qui suivent la réception du dossier complet (<a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10009" rel="noopener" target="_blank">fiche F10009</a>, vérifiée par l'administration le 01/12/2026).</p>
+<ul class="raccourcis"><li><a href="/apa/demande/">Le dossier étape par étape</a></li><li><a href="/grille-aggir/">Comprendre le GIR</a></li><li><a href="/simulateurs/">Estimer le montant de l'APA</a></li></ul></section>
+<h2 id="telephones">Le téléphone du service APA, département par département</h2>
 <div class="tw"><table><thead><tr><th scope="col">Département</th><th scope="col">Téléphone du service APA</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 <p class="src">Sources : sites officiels des départements et annuaire pour-les-personnes-agees.gouv.fr, consultés le {maj}. Quand nous n'avons pas pu confirmer le numéro sur le site du département, la page du département renvoie vers sa page officielle. Ce site n'est pas celui des départements.</p>
 <h2>Tous les départements</h2>
 <ul class="deps">{items}</ul></div>"""
     path = "/apa/departements/"
     return path, page("APA : contact et téléphone du service par département", f"Le numéro du service APA de {n_tel} départements, vérifié sur leur site officiel en novembre 2026, avec l'adresse, les démarches et les prix des EHPAD.", path, body,
-                      [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "APA : contact et téléphone par département", "url": DOMAIN + path}], "aidant", "aides", FOOTER)
+                      [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "APA : contact et téléphone par département", "url": DOMAIN + path, "inLanguage": "fr-FR", "dateModified": "2026-12-09"},
+                       {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                           {"@type": "ListItem", "position": 1, "name": "Accueil", "item": DOMAIN + "/"},
+                           {"@type": "ListItem", "position": 2, "name": "APA", "item": DOMAIN + "/apa/"},
+                           {"@type": "ListItem", "position": 3, "name": "Par département", "item": DOMAIN + path}]}], "aidant", "aides", FOOTER)
 
 
 def hero_offre():
@@ -670,7 +680,7 @@ def main():
     write("/", accueil(pages, contenus)); urls.append(("/", max([c.get("date_verification", LANCEMENT) for c in contenus.values()] or [LANCEMENT])))
     for r, _, _ in RUBRIQUES:
         path, h = rubrique(r, pages, contenus); write(path, h); urls.append((path, max(max(contenus[x].get("date_verification", LANCEMENT), contenus[x].get("date_maj") or "") for x in PAGES if PAGES[x][0] == r and x in contenus)))
-    path, h = hub_departements(); write(path, h); urls.append((path, LANCEMENT))
+    path, h = hub_departements(); write(path, h); urls.append((path, "2026-12-09"))  # 09/12/2026 : mode d'emploi et raccourcis ajoutés
     for d in DEP.DEPS:
         path, h = page_departement(d); write(path, h)
         if dep_indexee(d): urls.append((path, DEP.page_dep(d).get("maj") or LANCEMENT))

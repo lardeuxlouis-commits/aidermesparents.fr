@@ -1,6 +1,7 @@
 """Pages « APA et EHPAD dans le département » : uniquement des données officielles propres à chaque département."""
 import json, os, hashlib, re
 import local_dep as LOC
+import demarche_dep as DEM  # 09/12/2026 : étapes et délais vérifiés pour 13, 26, 69, 71, 77
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = json.load(open(os.path.join(ROOT, "_data", "departements.json"), encoding="utf-8"))
@@ -129,8 +130,11 @@ def bloc_local(d, dans):
         liens = "".join(f'<li><a href="{_e(u)}" rel="noopener" target="_blank">{_e(t)}</a></li>' for t, u in L.get("liens", []))
         src = (f'Source : <a href="{LOC.ANN}{L["fiche"]}" rel="noopener" target="_blank">fiche du département dans l\'annuaire officiel pour-les-personnes-agees.gouv.fr</a>'
                + (f' et <a href="{_e(L["site_src"])}" rel="noopener" target="_blank">site du département</a>' if L.get("site_src") else "") + f", relevés le {L.get('releve', '19/11/2026')}.")
+        # 09/12/2026 : le cadre contact n'est plus répété quand il reprend mot pour mot le bloc « Contacter le service APA » du haut de page.
+        Ct = contact_apa(d)
+        doublon = not L.get("nom_aide") and Ct.get("tel") == L.get("tel") and Ct.get("adresse") == L.get("adresse") and not L.get("courriel")
         out.append(f'<section><h2 id="interlocuteur">Le bon interlocuteur pour l\'APA {dans}</h2><p>{L["texte"]}</p>'
-                   f'<div class="contact">{"<br>".join(lignes)}</div>' + (f'<ul>{liens}</ul>' if liens else "") + f'<p class="src">{src}</p></section>')
+                   + ("" if doublon else f'<div class="contact">{"<br>".join(lignes)}</div>') + (f'<ul>{liens}</ul>' if liens else "") + f'<p class="src">{src}</p></section>')
         faq += L.get("faq", [])
     return "".join(out), faq
 
@@ -242,6 +246,8 @@ def page_dep(d):
     if len(desc) > 155: desc = desc[:152].rsplit(" ", 1)[0] + "…"
 
     b = [contact_html]
+    etapes_html, etapes_faq = DEM.bloc_etapes(code, dans, de_dep(nom))
+    b.append(etapes_html)
     if d.get("note"): b.append(f'<aside class="attention"><p class="lab">À savoir</p><p>{_e(d["note"])}</p></aside>')
     loc_html, loc_faq = bloc_local(d, dans)
     b.append(loc_html)
@@ -291,13 +297,14 @@ def page_dep(d):
     b.append(stats_html)
 
     b.append(f'<section><h2 id="montants">Estimer l\'APA d\'un parent qui vit {dans}</h2>' + ("<p>Le barème est national. Conditions et montants détaillés : <a href=\"/apa/\">notre guide de l'APA</a>.</p>" if not local else f"<p>{'L’ADPA suit' if code in ('93', '69') else 'Le montant suit'} le barème national 2026 : le simulateur ci-dessous donne un ordre de grandeur avant la visite d'évaluation.</p>") + '</section>')
-    b.append('<div class="calc" data-calc="apa"></div>')
+    b.append('<div class="calc" id="simulateur" data-calc="apa"></div>')
 
     if local:
         Lc = LOC.LOCAL[code]
         faq = [(f"Où faire la demande d'APA {dans} ?", f"Le service à contacter est : {Lc['service']}, {Lc['adresse']}" + (f", joignable au {Lc['tel']}" if Lc.get('tel') else "") + ".")]
     else:
         faq = [(f"Où faire la demande d'APA {dans} ?", aupres(org)[0].upper() + aupres(org)[1:] + (f", joignable au {d['cd']['tel']}" if d['cd'].get('tel') else "") + ". " + _var(code + "r", ["Le formulaire est le cerfa n°16301, identique dans toute la France.", "Le dossier à remplir est le cerfa n°16301, le même partout en France.", "On utilise le formulaire national cerfa n°16301."]))]
+    faq += etapes_faq
     faq += loc_faq
     if tel:
         faq.append((f"Quel est le numéro de téléphone de l'APA {dans} ({code}) ?", (f"Le standard du département répond au {tel}, d'après son site officiel (vérifié le {_date_fr(MAJ_CONTACT)})" if C.get("tel_lib") == "standard" else
@@ -313,9 +320,10 @@ def page_dep(d):
         faq.append((f"Quel est l'EHPAD le moins cher {dans} ?", f"D'après les prix déclarés à la CNSA pour 2025, le prix d'hébergement le plus bas relevé {dans} est de {_eur(eh['min'])} par jour, et 10 % des établissements sont sous {_eur(eh['p10'])}. " + _var(code + "s", ["Les places habilitées à l'aide sociale sont en général les moins chères.", "Les établissements habilités à l'aide sociale pratiquent souvent les prix les plus bas.", "Pour un budget serré, regardez d'abord les places habilitées à l'aide sociale."])))
     b.append(idf_liens(code))
     b.append("<section aria-labelledby=\"faq\"><h2 id=\"faq\">Questions fréquentes</h2>" + "".join(f"<details><summary>{_e(q)}</summary><p>{_e(r)}</p></details>" for q, r in faq) + "</section>")
-    b.append('<section class="sources"><h2 id="sources">Sources</h2><ul><li>Contact du service APA : site officiel du département et annuaire pour-les-personnes-agees.gouv.fr, vérifiés le 22/11/2026</li><li>Annuaire de l\'administration (api-lannuaire.service-public.fr), contacts relevés le 12/11/2026</li><li>CNSA, prix hébergement et tarifs dépendance des EHPAD, données brutes 2025 (data.gouv.fr)</li><li>CNSA, montants de l\'APA au 1er janvier 2026</li></ul></section>')
+    src_dem = (f"<li>Étapes de la demande : site officiel du département, relevé le {DEM.RELEVE}, et service-public.gouv.fr (fiche F10009) pour les délais</li>" if code in DEM.DEMARCHE else "")
+    b.append('<section class="sources"><h2 id="sources">Sources</h2><ul>' + src_dem + '<li>Contact du service APA : site officiel du département et annuaire pour-les-personnes-agees.gouv.fr, vérifiés le 22/11/2026</li><li>Annuaire de l\'administration (api-lannuaire.service-public.fr), contacts relevés le 12/11/2026</li><li>CNSA, prix hébergement et tarifs dépendance des EHPAD, données brutes 2025 (data.gouv.fr)</li><li>CNSA, montants de l\'APA au 1er janvier 2026</li></ul></section>')
     # 19/11/2026 : chapô précisé sur toutes les pages avec prix (hébergement + dépendance), bloc local et réforme EHPAD
-    maj = MAJ_CONTACT
+    maj = DEM.MAJ if code in DEM.DEMARCHE else MAJ_CONTACT
     return {"path": path, "title": titre, "desc": desc, "h1": h1, "chapo": chapo, "body": "".join(b), "faq": faq, "nom": nom, "code": code, "maj": maj}
 
 
