@@ -29,7 +29,7 @@
       calc: function (f) {
         var gir = +f.gir.value, R = num(f.res.value), couple = f.couple.checked;
         save('res', f.res.value); save('gir', f.gir.value); save('couple', couple);
-        var Rr = couple ? R / 1.7 : R, A = num(f.plan.value) || PLAF[gir];
+        var Rr = couple ? R / 1.7 : R, A = num(f.plan ? f.plan.value : '') || PLAF[gir];
         A = Math.min(A, PLAF[gir]);
         var P = participationAPA(A, Rr), apa = A - P;
         if (apa < SEUIL_NV) apa = 0;
@@ -139,15 +139,116 @@
     }
   };
 
+  /* 11/12/2026 : offre du plan juste après chaque résultat, et mesure du tunnel (GoatCounter, sans aucune donnée saisie).
+     Le lien Stripe est injecté par build.py (vide si la vente est suspendue). */
+  var PLAN = 'https://buy.stripe.com/14AbIUcRefiy41Faw1cQU00';
+  var OFFRE = {
+    apa: 'Vous avez une première estimation. Le plan refait le calcul avec les ressources exactes de votre parent, puis ajoute les autres aides possibles, les pièces du dossier et les lettres.',
+    aspa: 'L’ASPA n’est qu’une des aides possibles. Le plan vérifie aussi l’APA, le crédit d’impôt, la carte mobilité inclusion et Sortir Plus pour votre parent, avec les pièces et un calendrier.',
+    credit: 'Le crédit d’impôt n’est qu’une des aides. Le plan estime aussi l’APA, l’ASPA et MaPrimeAdapt pour votre parent, avec l’ordre des démarches et les pièces à réunir.',
+    ehpad: 'Pour faire baisser ce reste à charge, le plan liste les aides possibles en EHPAD pour votre parent (APA, aide sociale à l’hébergement, réduction d’impôt), avec les dates limites et les pièces.',
+    apaetab: 'Le plan reprend l’APA et les autres aides possibles en EHPAD pour votre parent (aide sociale à l’hébergement, réduction d’impôt), avec les dates limites et les pièces.',
+    mpa: 'MaPrimeAdapt se cumule souvent avec d’autres aides. Le plan les estime pour votre parent, avec l’ordre des démarches, les pièces et un calendrier daté.',
+    c2s: 'La mutuelle n’est qu’une des aides. Le plan estime aussi l’APA, l’ASPA et le crédit d’impôt pour votre parent, avec les pièces et un calendrier daté.',
+    ajpa: 'Le plan réunit vos droits d’aidant et les aides de votre parent (AJPA, APA, crédit d’impôt), avec la lettre de demande de congé de proche aidant prête à envoyer.'
+  };
+  var RENONCE = 'Je demande l’accès immédiat à mon plan et renonce à mon droit de rétractation une fois le plan affiché (art. L221-28 du code de la consommation). Le remboursement sous 14 jours reste valable.';
+  var nOffre = 0;
+  function offreHtml(k) {
+    if (!PLAN) return '';
+    var id = 'or' + (++nOffre);
+    return '<aside class="offre-sim" data-offre="calc-' + k + '" aria-label="Offre payante facultative"><p class="lab">Étape suivante, si vous voulez gagner du temps</p>' +
+      '<p class="ctat">Votre plan personnalisé pour votre parent, 7,99 €</p><p>' + (OFFRE[k] || OFFRE.apa) + '</p>' +
+      '<ul class="os-l"><li>Les aides possibles et leur <b>montant estimé</b>, avec les barèmes 2026</li><li><b>L’ordre des démarches</b> et un calendrier daté</li>' +
+      '<li>Pour chaque aide : <b>où envoyer</b> la demande et <b>la liste des pièces</b></li><li><b>Des lettres prêtes</b> : recours et révision de l’APA, congé de proche aidant</li></ul>' +
+      '<form class="vform" method="get" action="' + PLAN + '" data-href="' + PLAN + '"><label class="chk vchk" for="' + id + '"><input type="checkbox" id="' + id + '" required><span>' + RENONCE + ' <a href="/conditions-de-vente/">Conditions de vente</a>.</span></label>' +
+      '<p class="vmsg" role="alert" hidden>Cochez la case ci-dessus pour continuer vers le paiement.</p><button class="btn warm vpay" type="submit">Payer 7,99 € et recevoir mon plan</button></form>' +
+      '<p class="ho-sur">Paiement sécurisé par Stripe · paiement unique · remboursé sous 14 jours sur simple demande</p>' +
+      '<p class="aide">Les démarches restent gratuites auprès des organismes : ce plan vous fait seulement gagner du temps. Après le paiement, 5 questions rapides et votre plan s’affiche. <a href="/plan-d-action/">Voir un extrait du plan</a></p></aside>';
+  }
+
+  /* Mesure : « offre-vue/<source><page> » quand un encart d'offre est vu, « offre-clic/<source><page> » quand on clique.
+     GoatCounter se charge en asynchrone : on garde les événements en file jusqu'à ce qu'il soit prêt. */
+  var file = [], essais = 0;
+  function gc(p) { file.push(p); vider(); }
+  function vider() {
+    if (window.goatcounter && goatcounter.count) { while (file.length) { var p = file.shift(); try { goatcounter.count({path: p, title: location.pathname, event: true}); } catch (x) {} } return; }
+    if (essais++ < 20) setTimeout(vider, 500);
+  }
+  var vus = {};
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var src = e.target.getAttribute('data-offre'); io.unobserve(e.target);
+      if (vus[src]) return; vus[src] = 1; gc('offre-vue/' + src + location.pathname);
+    });
+  }, {threshold: 0.5}) : null;
+  function watch(root) { if (io) (root || document).querySelectorAll('[data-offre]:not([data-offre=menu])').forEach(function (el) { io.observe(el); }); }
+  window.AMP_watch = watch;
+  function origine(el) { var o = el.closest('[data-offre]'); return (o ? o.getAttribute('data-offre') : 'lien') + location.pathname; }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented) return;
+    var a = e.target.closest && e.target.closest('a[href^="/plan-d-action/"],a[href*="buy.stripe.com"]'); if (!a) return;
+    var o = origine(a); gc('offre-clic/' + o);
+    try { sessionStorage.setItem('amp-orig', o); } catch (x) {}
+  });
+  /* Formulaires de paiement des encarts (la page de vente a déjà les siens) */
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f.matches || !f.matches('.offre-sim .vform')) return;
+    e.preventDefault();
+    var c = f.querySelector('input[type=checkbox]'), m = f.querySelector('.vmsg');
+    if (!c.checked) { m.hidden = false; c.parentNode.classList.add('flash'); c.focus(); return; }
+    var o = origine(f); gc('offre-clic/' + o); gc('clic-paiement-plan-sim');
+    try { sessionStorage.setItem('amp-orig', o); } catch (x) {}
+    setTimeout(function () { location.href = f.getAttribute('data-href'); }, 250);
+  });
+  document.addEventListener('invalid', function (e) {
+    var c = e.target; if (!c.closest || !c.closest('.offre-sim .vform')) return;
+    e.preventDefault(); var f = c.closest('form'); f.querySelector('.vmsg').hidden = false; c.parentNode.classList.add('flash'); c.focus();
+  }, true);
+  document.addEventListener('change', function (e) {
+    var c = e.target; if (!c.closest || !c.closest('.offre-sim .vform')) return;
+    var f = c.closest('form'); f.classList.toggle('ok', c.checked);
+    if (c.checked) { f.querySelector('.vmsg').hidden = true; c.parentNode.classList.remove('flash'); }
+  });
+
   document.querySelectorAll('[data-calc]').forEach(function (box) {
-    var w = W[box.getAttribute('data-calc')]; if (!w) return;
-    box.innerHTML = '<p class="lab">Calculateur gratuit</p><h2 class="ct">' + w.titre + '</h2><form class="calc-f">' + w.html + '<button class="btn" type="submit">Calculer</button></form><div class="calc-r" aria-live="polite"></div>' + CTA;
-    var f = box.querySelector('form'), out = box.querySelector('.calc-r');
+    var k = box.getAttribute('data-calc'), w = W[k]; if (!w) return;
+    var dep = box.getAttribute('data-dep'), depNom = box.getAttribute('data-dep-nom');
+    box.innerHTML = '<p class="lab">Calculateur gratuit</p><h2 class="ct">' + w.titre + '</h2>' +
+      (dep ? '<p class="calc-dep">Département de votre parent : <b>' + depNom + '</b>. Le barème de l’APA est national : le calcul est le même partout, seul le département instruit le dossier.</p>' : '') +
+      '<form class="calc-f">' + w.html + '<button class="btn" type="submit">Calculer</button></form><div class="calc-r" aria-live="polite"></div><div class="calc-o"></div>' + CTA;
+    var f = box.querySelector('form'), out = box.querySelector('.calc-r'), oo = box.querySelector('.calc-o');
+    if (box.hasAttribute('data-compact') && f.plan) f.plan.parentNode.remove();
+    if (dep) try { localStorage.setItem('amp-dep', dep); } catch (x) {}
     if (f.res && mem.res) f.res.value = mem.res;
     if (f.gir && mem.gir) f.gir.value = mem.gir;
     if (f.couple && mem.couple) f.couple.checked = true;
-    var run = function (e) { if (e) e.preventDefault(); out.innerHTML = w.calc(f); if (window.goatcounter) try { goatcounter.count({path: 'calc-' + box.getAttribute('data-calc'), event: true}); } catch (x) {} };
+    var fait = false;
+    var run = function (e) {
+      if (e) e.preventDefault();
+      out.innerHTML = w.calc(f);
+      if (!oo.innerHTML) { oo.innerHTML = offreHtml(k); watch(oo); }  /* une seule fois : un recalcul ne doit pas effacer la case cochée */
+      if (!fait && window.goatcounter) try { goatcounter.count({path: 'calc-' + k, event: true}); } catch (x) {}
+      if (e && !fait) { var r = out.getBoundingClientRect(); if (r.top > innerHeight * 0.7) out.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+      fait = true;
+    };
     f.addEventListener('submit', run);
     f.addEventListener('change', function () { if (out.innerHTML) run(); });
   });
+  watch();
+
+  /* Barre basse mobile vers le simulateur : visible après défilement, masquée quand le simulateur est à l'écran, fermable (7 jours). */
+  var b = document.getElementById('stks');
+  if (b) {
+    var K = 'amp-stks', t0 = 0, cible = document.getElementById('simulateur'), voit = false;
+    try { t0 = +localStorage.getItem(K) || 0; } catch (x) {}
+    if (Date.now() - t0 > 6048e5) {
+      if (cible && io) new IntersectionObserver(function (es) { voit = es[0].isIntersecting; maj(); }).observe(cible);
+      var maj = function () { var on = scrollY > 700 && innerWidth <= 900 && !voit; b.hidden = !on; document.body.classList.toggle('stk-on', on); };
+      addEventListener('scroll', maj, {passive: true});
+      b.querySelector('button').addEventListener('click', function () { b.remove(); document.body.classList.remove('stk-on'); try { localStorage.setItem(K, Date.now()); } catch (x) {} });
+      b.querySelector('a').addEventListener('click', function () { gc('barre-mobile' + location.pathname); });
+    }
+  }
 })();

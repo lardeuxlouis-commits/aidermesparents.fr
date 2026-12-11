@@ -48,6 +48,7 @@
     if (info) return render(info);
     form.hidden = false;
     var f = document.getElementById('pf');
+    try { var dp = localStorage.getItem('amp-dep'); if (dp && !f.dep.value) f.dep.value = dp; } catch (x) {}  // 11/12/2026 : département choisi sur une page /apa/<département>/
     f.addEventListener('submit', function () {
       if (!f.checkValidity()) { f.reportValidity(); return; }
       info = {dep: f.dep.value.trim(), res: num(f.res.value), couple: f.couple.checked, log: f.log.value, prenom: f.prenom.value.trim()};

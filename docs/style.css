@@ -182,3 +182,24 @@ body.stk-on{padding-bottom:76px}
 @media (max-width:560px){.hoffre{padding:14px 16px 12px}.ho-t{font-size:20px}.hoffre li{font-size:16px}.ho-pay .btn{flex:1;text-align:center;white-space:nowrap;padding:14px 16px}.vtop h1{font-size:27px;margin-bottom:.3em}.vente{padding-top:10px}.vbox{padding:14px 14px}}
 @media print{.stk{display:none!important}}
 @media (max-width:560px){.hero .kicker{display:none}.hero{padding-top:18px}.hero h1{margin-top:0}}
+/* 11/12/2026 : simulateur dans le premier écran, offre après le résultat, barre mobile vers le simulateur */
+.hgrid{grid-template-areas:"a s" "b s";align-items:start}
+.h-a{grid-area:a}.h-sim{grid-area:s}.h-b{grid-area:b}
+.calc-hero{margin:0}
+.calc-hero h2.ct{font-size:22px}
+.h-b .ctas .btn.sec{font-size:16px}
+@media (max-width:900px){.hgrid{grid-template-areas:"a" "s" "b";gap:18px}.hero .lead{margin-bottom:0}}
+.start-img{margin:22px 0 0}.start-img img{border-radius:20px;aspect-ratio:21/9;object-fit:cover;width:100%;height:auto}
+.calc-dep{font-size:15.5px;color:var(--mut);margin:0 0 10px}
+.quiz-top{margin-top:0}
+.offre-sim{background:linear-gradient(135deg,var(--warmsoft),var(--soft));border:2px solid var(--warm);border-radius:18px;padding:16px 20px;margin:18px 0 4px}
+.offre-sim .lab{color:var(--alert)}
+.offre-sim .ctat{margin:.25em 0}
+.offre-sim .os-l{padding-left:20px;margin:8px 0 12px}.offre-sim .os-l li{margin:4px 0}
+.offre-sim .vpay{margin-top:10px}
+.offre-sim .aide{font-size:15px;color:var(--mut);margin:8px 0 0}
+@media (max-width:560px){.offre-sim{padding:14px 14px}.offre-sim .vpay{width:100%}}
+.vlettre p{margin:.45em 0}
+@media print{.offre-sim,#stks{display:none!important}}
+.calc-top,.quiz-top{max-width:860px;box-sizing:border-box;margin:18px 0 26px}
+@media (min-width:901px){.hgrid{grid-template-rows:auto 1fr;row-gap:22px}.h-b{align-self:start}}

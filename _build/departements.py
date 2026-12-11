@@ -296,8 +296,8 @@ def page_dep(d):
     stats_html, stats_faq = bloc_stats(d)
     b.append(stats_html)
 
-    b.append(f'<section><h2 id="montants">Estimer l\'APA d\'un parent qui vit {dans}</h2>' + ("<p>Le barème est national. Conditions et montants détaillés : <a href=\"/apa/\">notre guide de l'APA</a>.</p>" if not local else f"<p>{'L’ADPA suit' if code in ('93', '69') else 'Le montant suit'} le barème national 2026 : le simulateur ci-dessous donne un ordre de grandeur avant la visite d'évaluation.</p>") + '</section>')
-    b.append('<div class="calc" id="simulateur" data-calc="apa"></div>')
+    # 11/12/2026 : le simulateur est remonté en haut de la page (build.py, offre_dep), prérempli du département
+    b.append(f'<section><h2 id="montants">Estimer l\'APA d\'un parent qui vit {dans}</h2>' + ("<p>Le barème est national : <a href=\"#simulateur\">le simulateur en haut de cette page</a> donne un ordre de grandeur. Conditions et montants détaillés : <a href=\"/apa/\">notre guide de l'APA</a>.</p>" if not local else f"<p>{'L’ADPA suit' if code in ('93', '69') else 'Le montant suit'} le barème national 2026 : <a href=\"#simulateur\">le simulateur en haut de cette page</a> donne un ordre de grandeur avant la visite d'évaluation.</p>") + '</section>')
 
     if local:
         Lc = LOC.LOCAL[code]

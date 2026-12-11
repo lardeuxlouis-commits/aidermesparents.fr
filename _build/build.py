@@ -134,7 +134,7 @@ def nav_html(actif=None):
     items = "".join(
         f'<li><a href="/{RUB_SLUG[r]}/"{cur if actif == r else ""}>{E(t)}</a></li>' for r, t, _ in RUBRIQUES) + '<li><a class="navsim" href="/simulateurs/">Simulateurs</a></li>'
     if STRIPE_PLAN:  # 22/11 : l'offre payante doit se voir partout (retour de Louis : « je n'ai même pas trouvé comment payer »)
-        items += f'<li class="navplan-li"><a class="navplan" href="/{VENTE}/"{cur if actif == "vente" else ""}>Mon plan, 7,99 €</a></li>'
+        items += f'<li class="navplan-li"><a class="navplan" data-offre="menu" href="/{VENTE}/"{cur if actif == "vente" else ""}>Mon plan, 7,99 €</a></li>'
     return (f'<header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="aidermesparents, accueil">'
             f'<span class="mark" aria-hidden="true"></span><span>aider<b>mes</b>parents</span></a>'
             f'<nav aria-label="Rubriques"><ul>{items}</ul></nav></div></header>')
@@ -185,6 +185,31 @@ def sticky_html(path):
             f'<a class="btn warm" href="/{VENTE}/">Voir</a><button type="button" aria-label="Fermer ce bandeau">×</button></div>' + STICKY_JS)
 
 
+def barre_sim(href, label, btn="Calculer"):
+    """11/12/2026 : barre basse mobile (900 px et moins) vers le simulateur de la page, jamais vers le paiement.
+    Affichée par calc.js après défilement, masquée quand le simulateur est à l'écran, fermable 7 jours."""
+    return (f'<div class="stk" id="stks" hidden><p>{E(label)}</p><a class="btn" href="{E(href)}">{E(btn)}</a>'
+            '<button type="button" aria-label="Fermer ce bandeau">×</button></div>')
+
+
+# 11/12/2026 : un simulateur près du haut de chaque guide (le plus proche du sujet), sinon le questionnaire.
+CALC_GUIDE = {
+    "apa": "apa", "apa/demande": "apa", "grille-aggir": "apa", "pch-apres-60-ans": "apa", "retour-domicile-apres-hospitalisation": "apa",
+    "parent-ne-peut-plus-vivre-seul": "apa", "accueil-de-jour-alzheimer": "apa", "accueil-familial-personne-agee": "apa", "accueillir-parent-chez-soi": "apa",
+    "aspa": "aspa", "aides-retraites-non-imposables": "aspa",
+    "aide-a-domicile": "credit", "teleassistance": "credit", "portage-de-repas": "credit", "aide-menagere-caisse-retraite": "credit",
+    "ehpad-prix-aides": "ehpad", "obligation-alimentaire": "ehpad", "apl-ehpad": "ehpad", "residence-senior": "ehpad",
+    "aide-sociale-hebergement": "apaetab", "maprimeadapt": "mpa", "mutuelle-senior": "c2s",
+    "conge-proche-aidant": "ajpa", "aidant-familial": "ajpa",
+}
+BARRE_LIB = {"apa": "Combien d’APA pour votre parent ?", "aspa": "Calculer l’ASPA possible", "credit": "Calculer le crédit d’impôt",
+             "ehpad": "Calculer le reste à charge en EHPAD", "apaetab": "Calculer l’APA en EHPAD", "mpa": "Calculer MaPrimeAdapt",
+             "c2s": "Mutuelle gratuite : y a-t-il droit ?", "ajpa": "Calculer votre AJPA"}
+QUIZ_TOP = ('<aside class="cta quiz-top" id="simulateur"><div><p class="lab">Simulateur gratuit</p><p class="ctat">Quelles aides pour votre parent ?</p>'
+            '<p>5 questions, 1 minute : la liste des aides à vérifier pour sa situation, avec les montants 2026. Anonyme, rien n’est enregistré.</p></div>'
+            '<a class="btn" href="/quelles-aides/">Faire le point</a></aside>')
+
+
 def offre_ctx(titre, texte):
     """Encart d'offre contextuel, court, après l'introduction d'un guide ou d'une page département."""
     if not STRIPE_PLAN:
@@ -194,11 +219,11 @@ def offre_ctx(titre, texte):
 
 
 # 29/11 : plus d'offre sur les pages départements ni le hub (consignes « doorway »), offre de l'accueil sous les rubriques.
-def offre_fin():
+def offre_fin(src="fin-article"):
     """Encart de fin de page : l'offre, avec le questionnaire gratuit en alternative."""
     if not STRIPE_PLAN:
         return CTA_FIN
-    return ('<aside class="cta fin"><div><p class="ctat">Le plan d’action pour votre parent, 7,99 €</p>'
+    return (f'<aside class="cta fin" data-offre="{src}"><div><p class="ctat">Le plan d’action pour votre parent, 7,99 €</p>'
             '<p>Les aides possibles et leurs montants estimés, l’ordre des démarches, les pièces à réunir et les lettres prêtes. Paiement sécurisé par Stripe, remboursé sous 14 jours sur simple demande.</p>'
             '<p class="aide">Ou faites d’abord le point gratuitement : <a href="/quelles-aides/">les aides de votre parent en 1 minute</a>.</p></div>'
             f'<a class="btn" href="/{VENTE}/">Préparer mon plan</a></aside>')
@@ -302,12 +327,17 @@ def article(d, pages):
              for s, a in zip(secs, ids)]
     nb_src = len([x for x in d.get("sources", []) if str(x.get("url", "")).startswith("https://")])
     apres = {}
-    if slug in CALC and parts:  # calculateur après la 1re section
-        apres.setdefault(0, []).append(f'<div class="calc" data-clarity-mask="True" data-calc="{CALC[slug]}"><noscript>Activez JavaScript pour utiliser le calculateur.</noscript></div>')
     if False and len(parts) >= 2:  # 27/11 : retiré, l'offre reste en fin de page (offre_fin) ; avant : encart après l'introduction
         t_o, x_o = OFFRE_SLUG.get(slug) or OFFRE_RUB[rub]
         apres.setdefault(1 if slug in CALC and len(parts) >= 3 else 0, []).append(offre_ctx(t_o, x_o))
     corps = "".join(x + "".join(apres.get(i, [])) for i, x in enumerate(parts))
+    k_sim = CALC_GUIDE.get(slug)
+    if k_sim:  # 11/12/2026 : le simulateur sous le titre, avant la photo (l'offre du plan s'affiche après le résultat, dans calc.js)
+        sim_top = f'<div class="calc calc-top" id="simulateur" data-clarity-mask="True" data-calc="{k_sim}"><noscript>Activez JavaScript pour utiliser le calculateur.</noscript></div>'
+        barre = barre_sim("#simulateur", BARRE_LIB[k_sim])
+    else:
+        sim_top = QUIZ_TOP
+        barre = barre_sim("/quelles-aides/", "Les aides de votre parent en 1 minute", "Voir")
     if slug in ("apa", "apa/demande", "ehpad-prix-aides"):
         corps = '<p class="dep-lien">Votre parent vit dans un département précis ? <a href="/apa/departements/">Contacts et prix des EHPAD, département par département →</a></p>' + corps
     if slug in ("apa", "apa/demande", "ehpad-prix-aides", "aide-sociale-hebergement"):  # maillage vers les pages départementales
@@ -339,6 +369,7 @@ def article(d, pages):
 <div class="byline"><img src="/img/louis-lardeux-128.jpg" width="40" height="40" alt="Photo de Louis Lardeux" loading="lazy"><span>Par <a href="/a-propos/">Louis Lardeux</a>, fondateur du site</span></div>
 <ul class="trust"><li>Vérifié le {date_txt}</li><li>{nb_src} sources officielles citées</li><li>Guide indépendant et gratuit</li></ul>
 </header>
+{sim_top}
 <figure class="hero-img"><img src="/img/{img}.jpg" srcset="/img/{img}-800.jpg 800w, /img/{img}.jpg 1600w" sizes="(max-width: 900px) 100vw, 860px" width="1600" height="1067" alt="{E(ALT[img])}" fetchpriority="high"></figure>
 <div class="cols">
 <aside class="side"><div class="bref"><p class="lab">En bref</p><ul>{bref}</ul></div>
@@ -362,7 +393,7 @@ def article(d, pages):
     if faq:
         schema.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": strip(f["q"]), "acceptedAnswer": {"@type": "Answer", "text": strip(f["r"])}} for f in faq]})
-    return path, page(d["title"], d["description"], path, body, schema, img, rub, FOOTER)
+    return path, page(d["title"], d["description"], path, body, schema, img, rub, FOOTER + barre)
 
 
 def rubrique(r, pages, contenus):
@@ -380,7 +411,7 @@ def rubrique(r, pages, contenus):
 <header class="ahead"><h1>{E(h1)}</h1><p class="chapo">{E(intro)}</p>
 <ul class="trust"><li>Montants 2026 vérifiés</li><li>Sources officielles citées</li><li>Indépendant et gratuit</li></ul></header>
 <ul class="cards cards1">{items}</ul>
-{offre_fin()}
+{offre_fin("rubrique")}
 <section class="lire"><h2>Les autres rubriques</h2><ul>{autres}</ul></section>
 </div>"""
     schema = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "description": desc, "url": DOMAIN + path, "inLanguage": "fr-FR",
@@ -392,10 +423,16 @@ def rubrique(r, pages, contenus):
     return path, page(titre, desc, path, body, schema, img, r, FOOTER)
 
 
-def offre_dep(p):
-    """Corps de la page département, avec l'encart d'offre après le premier bloc (contact du service APA)."""
+def offre_dep(p, d=None):
+    """Corps de la page département. 11/12/2026 : simulateur APA prérempli du département après le premier bloc (contact).
+    Aucune offre écrite dans la page (consigne « doorway » du 29/11) : l'offre n'apparaît qu'après un calcul, via calc.js."""
     b = p["body"]
-    return b  # 27/11 : plus d'encart au milieu, l'offre reste en fin de page
+    if d is not None:
+        sim = (f'<div class="calc" id="simulateur" data-clarity-mask="True" data-calc="apa" data-dep="{E(d["code"])}" data-dep-nom="{E(p["nom"])} ({E(d["code"])})">'
+               '<noscript>Activez JavaScript pour utiliser le calculateur.</noscript></div>')
+        i = b.find("</section>")
+        return b[:i + 10] + sim + b[i + 10:] if i >= 0 else sim + b
+    return b
     o = offre_ctx(f"Votre parent vit {DEP.article_dep(p['nom'])} ?",
                   "Le plan d’action estime son APA selon ses ressources, donne l’ordre des démarches, les pièces à réunir et les lettres prêtes.")
     i = b.find("</section>")
@@ -418,7 +455,7 @@ def page_departement(d):
 <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/apa/">APA</a> › <a href="/apa/departements/">Par département</a> › <span>{E(p['nom'])}</span></nav>
 <header class="ahead"><h1>{E(p['h1'])}</h1><p class="chapo">{E(p['chapo'])}</p>
 <ul class="trust"><li>Contacts de l'annuaire officiel</li><li>Prix déclarés à la CNSA</li><li>Site indépendant, ce n'est pas le site du département</li></ul>{maj_html}</header>
-<div class="txt">{offre_dep(p)}
+<div class="txt">{offre_dep(p, d)}
 <section class="lire"><h2>À lire aussi</h2><ul><li><a href="/apa/">APA : montant et conditions</a></li><li><a href="/apa/demande/">Faire la demande d'APA</a></li><li><a href="/ehpad-prix-aides/">Prix d'un EHPAD et aides</a></li><li><a href="/apa/departements/">L'APA dans les autres départements</a></li></ul></section></div></div>"""
     schema = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Accueil", "item": DOMAIN + "/"},
@@ -429,7 +466,7 @@ def page_departement(d):
     if p.get("maj"):
         schema.append({"@context": "https://schema.org", "@type": "WebPage", "name": p["h1"], "url": DOMAIN + p["path"], "inLanguage": "fr-FR",
                        "datePublished": LANCEMENT, "dateModified": p["maj"]})
-    h = page(p["title"], p["desc"], p["path"], body, schema, "aidant", "aides", FOOTER)
+    h = page(p["title"], p["desc"], p["path"], body, schema, "aidant", "aides", FOOTER + barre_sim("#simulateur", "Combien d’APA pour votre parent ?"))
     if not dep_indexee(d):  # pas assez de données propres, ou aucune demande Google : on ne demande pas l'indexation
         h = h.replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
     return p["path"], h
@@ -471,7 +508,7 @@ def hero_offre():
     """Bloc offre en haut de l'accueil, au-dessus de la ligne de flottaison (22/11/2026)."""
     if not STRIPE_PLAN:
         return ""
-    return (f'<div class="hoffre"><p class="lab">Plan d’action personnalisé</p>'
+    return (f'<div class="hoffre" data-offre="accueil"><p class="lab">Plan d’action personnalisé</p>'
             '<p class="ho-t">Le plan d’aide complet pour votre parent, prêt en quelques minutes</p>'
             '<ul><li>Les aides possibles et leur <b>montant estimé</b>, avec les barèmes 2026</li>'
             '<li><b>L’ordre des démarches</b>, avec un calendrier et les dates limites</li>'
@@ -490,12 +527,12 @@ def accueil(pages, contenus):
             items += f'<li><a class="card" href="{url(s)}"><b>{E(PAGES[s][2])}</b><span>{E(court_txt(c.get("description","")))}</span></a></li>'
         cartes += f'<section id="{r}" class="rub" aria-labelledby="h-{r}"><h2 id="h-{r}"><a class="h2l" href="/{RUB_SLUG[r]}/">{E(t)}</a></h2><p class="sous">{E(sous)}</p><ul class="cards">{items}</ul></section>'
     body = f"""<section class="hero"><div class="wrap hgrid">
-<div><p class="kicker">Le guide des familles</p>
+<div class="h-a"><p class="kicker">Le guide des familles</p>
 <h1>Aider ses parents âgés : les aides, les démarches et les bons réflexes</h1>
-<p class="lead">APA, aide à domicile, EHPAD, congé de proche aidant : chaque aide expliquée simplement, avec les montants 2026 vérifiés sur les sources officielles.</p>
-<p class="ctas"><a class="btn" href="/quelles-aides/">Voir les aides de mon parent en 1 minute (gratuit)</a><a class="btn sec" href="/apa/">Tout savoir sur l'APA</a></p>
-<ul class="trust"><li>Montants 2026 vérifiés</li><li>Sources officielles citées</li><li>Indépendant et gratuit</li></ul></div>
-<figure><img src="/img/accueil.jpg" srcset="/img/accueil-800.jpg 800w, /img/accueil.jpg 1600w" sizes="(max-width: 900px) 100vw, 560px" width="1600" height="1067" alt="{E(ALT['accueil'])}" fetchpriority="high"></figure>
+<p class="lead">APA, aide à domicile, EHPAD, congé de proche aidant : chaque aide expliquée simplement, avec les montants 2026 vérifiés sur les sources officielles.</p></div>
+<div class="h-sim"><div class="calc calc-hero" id="simulateur" data-clarity-mask="True" data-calc="apa" data-compact><noscript>Activez JavaScript pour utiliser le calculateur.</noscript></div></div>
+<div class="h-b"><ul class="trust"><li>Montants 2026 vérifiés</li><li>Sources officielles citées</li><li>Indépendant et gratuit</li></ul>
+<p class="ctas"><a class="btn sec" href="/quelles-aides/">Voir toutes les aides de mon parent en 1 minute</a><a class="btn sec" href="/simulateurs/">Les 8 simulateurs</a></p></div>
 </div></section>
 <div class="wrap">
 <section class="start" aria-labelledby="h-start"><h2 id="h-start">Par où commencer ?</h2>
@@ -504,7 +541,8 @@ def accueil(pages, contenus):
 <li><b>Évaluer le besoin</b><span>Le niveau d'autonomie (le GIR) décide de presque tout : <a href="/grille-aggir/">comprendre la grille AGGIR</a>.</span></li>
 <li><b>Demander l'aide principale</b><span>Dès le GIR 4, c'est l'APA, versée par le département : <a href="/apa/demande/">monter le dossier</a>.</span></li>
 <li><b>Organiser l'aide au quotidien</b><span>Aide à domicile, téléassistance, logement adapté : <a href="/aide-a-domicile/">les solutions et leur prix</a>.</span></li>
-</ol></section>
+</ol>
+<figure class="start-img"><img src="/img/accueil-800.jpg" srcset="/img/accueil-800.jpg 800w, /img/accueil.jpg 1600w" sizes="(max-width: 900px) 100vw, 860px" width="1600" height="1067" alt="{E(ALT['accueil'])}" loading="lazy"></figure></section>
 {cartes}
 {hero_offre()}
 </div>"""
@@ -517,7 +555,7 @@ def accueil(pages, contenus):
 
 STATIQUES = {
     "a-propos": ("Qui sommes-nous | Aider mes parents", "Qui écrit ce guide, comment chaque information est vérifiée, et comment le site est financé.",
-                 "<h1>Qui sommes-nous</h1><div class='auteur'><img class='ava' src='/img/louis-lardeux.jpg' width='88' height='88' alt='Photo de Louis Lardeux'><div><b>Louis Lardeux</b><span>Fondateur et éditeur de aidermesparents.fr</span><a href='https://www.linkedin.com/in/louis-lardeux-96b600254/' rel='noopener me' target='_blank'>Mon profil LinkedIn</a></div></div>"
+                 "<h1>Qui sommes-nous</h1><div class='auteur'><img class='ava' src='/img/louis-lardeux.jpg' width='88' height='88' alt=\"Photo de Louis Lardeux\"><div><b>Louis Lardeux</b><span>Fondateur et éditeur de aidermesparents.fr</span><a href='https://www.linkedin.com/in/louis-lardeux-96b600254/' rel='noopener me' target='_blank'>Mon profil LinkedIn</a></div></div>"
                  "<h2>Mon histoire</h2><p>Je m'appelle Louis. Ce qui me motive, c'est d'aider les gens à se sortir d'une situation compliquée. Je le fais aussi en dépannant des ordinateurs à domicile, notamment chez des seniors, et c'est là que j'ai compris une chose : le plus dur n'est pas la machine, ce sont les démarches qu'il y a derrière.</p><p>Quand un parent perd son autonomie, les familles doivent tout comprendre en quelques semaines : l'APA, la grille AGGIR, la caisse de retraite, l'EHPAD, l'aide sociale, parfois une mesure de protection. J'ai créé ce site pour que personne n'ait à chercher seul : des explications simples, vérifiées source par source, et un <a href='/plan-d-action/'>plan d'action</a> pour savoir par où commencer.</p><p>Si ce site vous fait gagner une aide, du temps ou un peu de sérénité, il a rempli son rôle. Vous pouvez aussi me retrouver sur <a href='https://www.linkedin.com/in/louis-lardeux-96b600254/' rel='noopener me' target='_blank'>LinkedIn</a>.</p><h2>Pourquoi ce site</h2><p>aidermesparents.fr est né d'un constat simple : quand un parent perd son autonomie, les familles découvrent un maquis d'aides, de dossiers et de délais, répartis entre l'État, le département, la caisse de retraite, la CAF et la mairie. Beaucoup passent à côté d'aides auxquelles leur parent a droit, faute de savoir qu'elles existent.</p>"
                  "<p>Je ne suis ni travailleur social, ni avocat, ni notaire. Mon travail consiste à rassembler les règles officielles, à les vérifier une par une et à les expliquer simplement. Quand une situation demande un professionnel (juge, notaire, médecin, assistante sociale), la page le dit.</p>"
                  "<h2>Comment chaque page est vérifiée</h2><ul><li><b>Uniquement des sources officielles</b> pour les montants, plafonds et délais : service-public.gouv.fr, pour-les-personnes-agees.gouv.fr, CNSA, Assurance retraite, CAF, Anah, Légifrance. Elles sont citées en bas de chaque page.</li><li><b>Une date de vérification</b> sur chaque page, mise à jour quand les montants changent (en général au 1er janvier et au 1er avril).</li><li><b>Les calculateurs</b> reprennent les barèmes officiels, et nous refaisons les calculs à la main sur des cas types avant de les publier.</li><li><b>Les données par département</b> viennent de l'annuaire officiel de l'administration et des prix déclarés par les EHPAD à la CNSA.</li></ul>"
@@ -584,7 +622,8 @@ document.querySelectorAll('.vform').forEach(function(f){var c=f.querySelector('i
 c.addEventListener('change',function(){f.classList.toggle('ok',c.checked);if(c.checked){m.hidden=true;c.parentNode.classList.remove('flash')}});
 c.addEventListener('invalid',function(e){e.preventDefault();m.hidden=false;c.parentNode.classList.add('flash');c.focus()});
 f.addEventListener('submit',function(e){e.preventDefault();if(!c.checked){c.dispatchEvent(new Event('invalid'));return}
-if(window.goatcounter){try{goatcounter.count({path:'clic-paiement-plan-vente',event:true})}catch(x){}}location.href=f.getAttribute('data-href')})});
+var o='direct';try{o=sessionStorage.getItem('amp-orig')||'direct'}catch(x){}
+if(window.goatcounter){try{goatcounter.count({path:'clic-paiement-plan-vente',event:true});goatcounter.count({path:'paiement-clic/'+o,title:location.pathname,event:true})}catch(x){}}setTimeout(function(){location.href=f.getAttribute('data-href')},250)})});
 })();</script>"""
 
 
@@ -605,6 +644,11 @@ def page_vente():
 <li>Vous voulez savoir à combien d’APA, d’ASPA ou d’aide au logement il peut prétendre.</li>
 <li>Votre parent entre en EHPAD et vous devez trouver comment payer.</li>
 <li>Vous êtes salarié et vous voulez prendre un congé de proche aidant.</li></ul></section>
+<section aria-labelledby="v-gain"><h2 id="v-gain">Ce que le plan vous évite</h2>
+<ul class="vlist"><li><b>Des heures de recherche</b> : les règles de chaque aide sont déjà appliquées à la situation de votre parent, sur une seule page.</li>
+<li><b>Des mois d’APA perdus</b> : à domicile, l’APA n’est versée qu’à partir de la décision du département. Le plan met le dossier APA en tête quand il est probable, avec la date à viser.</li>
+<li><b>Un dossier renvoyé pour une pièce manquante</b> : pour chaque aide, la liste des pièces à réunir et l’adresse où l’envoyer.</li>
+<li><b>La page blanche</b> : les lettres de recours, de révision de l’APA et de congé de proche aidant sont rédigées, il reste les crochets à compléter.</li></ul></section>
 <section aria-labelledby="v-recu"><h2 id="v-recu">Ce que vous recevez</h2>
 <ol class="etapes"><li><b>Les aides possibles et leur montant estimé</b>, calculés avec les barèmes officiels de 2026 : APA selon les ressources exactes de votre parent, ASPA, crédit d’impôt, MaPrimeAdapt, aide sociale en EHPAD, AJPA.</li>
 <li><b>Un calendrier daté</b> : quoi faire cette semaine, dans les 2 mois, et au printemps pour les impôts.</li>
@@ -619,13 +663,21 @@ def page_vente():
 <ol class="etapes"><li><b>D’ici 7 jours</b> : déposez le dossier APA (cerfa n°16301). Plus tôt il part, plus tôt la décision arrive.</li>
 <li><b>Dès maintenant</b> : rassemblez les pièces de chaque aide dans une même pochette.</li></ol>
 <div class="plan-aide"><p class="ho-t">1. APA à domicile</p><p class="m">Jusqu’à 713 € par mois en GIR 4, ou 1 094 € en GIR 3</p><p><b>Pièces à rassembler :</b> pièce d’identité, dernier avis d’imposition, RIB, avis de taxe foncière.</p></div>
-<p class="aide">Suivent les autres aides (crédit d’impôt, MaPrimeAdapt, Sortir Plus, téléassistance), les lettres et les contacts.</p></div></section>
+<p class="aide">Suivent les autres aides (crédit d’impôt, MaPrimeAdapt, Sortir Plus, téléassistance), les lettres et les contacts. Les montants ci-dessus sont ceux que le plan calcule pour ce cas, avec le barème national de 2026.</p></div>
+<div class="vapercu vlettre"><p class="lab">Extrait réel : une des lettres du plan</p>
+<p class="ho-t">Recours contre une décision d’APA</p>
+<p>[Prénom Nom de votre parent]<br>[Adresse]</p><p>Monsieur le Président du conseil départemental<br>[Adresse du conseil départemental]</p>
+<p>Objet : recours contre la décision d’APA du [date de la décision], dossier n° [numéro]</p>
+<p>Monsieur le Président,</p><p>Je conteste la décision du [date] relative à ma demande d’allocation personnalisée d’autonomie, que j’ai reçue le [date de réception]. [Expliquez en quelques phrases : refus, GIR attribué, montant du plan d’aide jugé insuffisant, et pourquoi.]</p>
+<p class="aide">La lettre continue avec la demande de réexamen et la liste des pièces à joindre. Le plan contient aussi la demande de révision de l’APA et la demande de congé de proche aidant.</p></div></section>
 <section aria-labelledby="v-prix"><h2 id="v-prix">Recevoir le plan</h2>
 <div class="vbox vbox2"><p class="ho-prix">7,99 €<small>TTC, paiement unique</small></p>{form_paiement(2)}
 <p class="aide">Pas encore décidé ? <a href="/quelles-aides/">Faites d’abord le point gratuitement en 1 minute</a>.</p></div></section>
 <section aria-labelledby="v-faq"><h2 id="v-faq">Questions fréquentes</h2>{faq}</section>
 <section aria-labelledby="v-conf"><h2 id="v-conf">Pourquoi nous faire confiance</h2>
-<ul class="vlist"><li>Les règles viennent uniquement des <b>sources officielles</b> (service-public.gouv.fr, pour-les-personnes-agees.gouv.fr, CNSA), citées sur chaque guide du site.</li>
+<ul class="vlist"><li><b>Les démarches officielles sont gratuites</b> : vous pouvez tout faire seul avec les guides du site. Ce plan vous fait gagner du temps, il ne donne droit à rien de plus.</li>
+<li><b>Paiement sécurisé par Stripe</b> : nous ne voyons jamais votre numéro de carte, et Stripe vous envoie un reçu par e-mail.</li>
+<li><b>Remboursé sous 14 jours</b> sur simple demande, sans justification, comme prévu par nos <a href="/conditions-de-vente/">conditions de vente</a>.</li><li>Les règles viennent uniquement des <b>sources officielles</b> (service-public.gouv.fr, pour-les-personnes-agees.gouv.fr, CNSA), citées sur chaque guide du site.</li>
 <li>Les barèmes sont ceux de <b>2026</b>, mis à jour quand ils changent.</li>
 <li>Le site est <b>indépendant</b> : il n’est rattaché à aucune administration, caisse ou entreprise. <a href="/a-propos/">Qui écrit ce site</a>.</li>
 <li>Une question ? <a href="mailto:contact@aidermesparents.fr">contact@aidermesparents.fr</a>.</li></ul></section>
@@ -655,13 +707,14 @@ def quiz_html():
     assert "7,99" not in q and "@@STRIPE@@" not in q
     return q
 PLAN = open(os.path.join(ROOT, "_build", "plan.html"), encoding="utf-8").read()
+CALC_JS = open(os.path.join(ROOT, "_build", "calc.js"), encoding="utf-8").read()
 ASSET_V = ""
 
 
 def main():
     global FOOTER, ASSET_V
     import hashlib
-    ASSET_V = hashlib.md5(CSS.encode()).hexdigest()[:8]
+    ASSET_V = hashlib.md5((CSS + CALC_JS + (STRIPE_PLAN or "")).encode()).hexdigest()[:8]
     contenus = {}
     for f in sorted(glob.glob(os.path.join(ROOT, "contenu", "*.json"))):
         d = json.load(open(f, encoding="utf-8"))
@@ -708,7 +761,7 @@ def main():
     open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(
         page("Page introuvable | Aider mes parents", "Cette page n'existe pas.", "/404.html", '<div class="wrap prose"><h1>Page introuvable</h1><p><a href="/">Revenir à l\'accueil</a></p></div>', [], "accueil", None, FOOTER).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"'))
     open(os.path.join(OUT, "style.css"), "w", encoding="utf-8").write(CSS)
-    shutil.copy(os.path.join(ROOT, "_build", "calc.js"), os.path.join(OUT, "calc.js"))
+    open(os.path.join(OUT, "calc.js"), "w", encoding="utf-8").write(CALC_JS.replace("@@STRIPE@@", STRIPE_PLAN or ""))
     shutil.copy(os.path.join(ROOT, "_build", "plan.js"), os.path.join(OUT, "plan.js"))
     open(os.path.join(OUT, "favicon.svg"), "w", encoding="utf-8").write(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#2f5f8a"/><path d="M32 48s-14-8.5-14-19a8 8 0 0 1 14-5.3A8 8 0 0 1 46 29c0 10.5-14 19-14 19z" fill="#f2b98b"/></svg>')
